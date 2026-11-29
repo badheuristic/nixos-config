@@ -47,6 +47,7 @@ in
     claude-code
     inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.default
     codex
+    antigravity-cli
 
     # Jaza work & systemd timer dependencies
     uv
