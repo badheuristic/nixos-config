@@ -27,10 +27,10 @@
     "amdgpu.audio=1"
   ] ++ (let
     # Unified memory: the iGPU borrows system RAM on demand (GTT) on top of
-    # the BIOS carve-out. Raise the ceiling from the default (half of RAM)
-    # to 22 GiB, leaving ~5.5 GiB for the system at worst. Lower the BIOS
-    # UMA buffer to 512 MB to hand the rest back to RAM, then this can grow.
-    gpuSharedGiB = 22;
+    # the BIOS carve-out. Cap it at 20 GiB so the GPU can never take more
+    # than that from system RAM, leaving ~10 GiB for the system at worst.
+    # Lower the BIOS UMA buffer to 512 MB to hand the rest back to RAM.
+    gpuSharedGiB = 20;
     pages = toString (gpuSharedGiB * 262144); # 4 KiB pages
   in [ "ttm.pages_limit=${pages}" "ttm.page_pool_size=${pages}" ]);
 
