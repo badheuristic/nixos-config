@@ -4,8 +4,9 @@
   programs.kitty = {
     enable = true;
     font = {
-      name = "Iosevka Term";
-      size = 17;
+      # name = "Iosevka Term";
+      name = "Terminess Nerd Font";
+      size = 14;
     };
     settings = {
       background = "#${theme.bg}";
