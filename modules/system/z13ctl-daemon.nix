@@ -10,9 +10,20 @@
 let
   z13ctl = pkgs.callPackage ./z13ctl.nix { };
   group = "users";
+  user = "chaka";
   chgrp = "${pkgs.coreutils}/bin/chgrp";
   chmod = "${pkgs.coreutils}/bin/chmod";
   sh = "${pkgs.bash}/bin/sh";
+  systemctl = "${pkgs.systemd}/bin/systemctl";
+
+  # The detachable keyboard dock (0b05:1a30) re-enumerates under a new
+  # /dev/hidrawN on every reconnect (flaky connector — see
+  # docs/plans/touch-and-osk.md), but z13ctl keeps its HID handle open across
+  # that and never reopens it, so lighting/profile writes silently fail
+  # ("no such device") until the daemon restarts. Restarting it the moment
+  # the device comes back makes that self-healing instead of needing a
+  # manual `pkill -9 -f z13ctl`.
+  restartOnReconnect = "${systemctl} --user --machine=${user}@ try-restart z13ctl.service";
 
   # Group-writable sysfs knobs that only exist after the drivers settle.
   grantSysfs = pkgs.writeShellScript "z13ctl-perms" ''
@@ -41,9 +52,12 @@ in
   environment.systemPackages = [ z13ctl ];
 
   services.udev.extraRules = ''
-    # z13ctl: Aura HID (keyboard 1a30, lightbar 18c6)
+    # z13ctl: Aura HID (keyboard 1a30, lightbar 18c6). Restart the daemon on
+    # every (re)connect so it never holds a stale hidraw handle.
     SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="18c6", MODE="0660", GROUP="${group}"
     SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1a30", MODE="0660", GROUP="${group}"
+    ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="18c6", RUN+="${restartOnReconnect}"
+    ACTION=="add", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1a30", RUN+="${restartOnReconnect}"
     # z13ctl: performance profile, fan curves, PPT/TDP
     ACTION=="add", SUBSYSTEM=="platform-profile", RUN+="${chgrp} ${group} /sys%p/profile", RUN+="${chmod} g+w /sys%p/profile"
     ACTION=="add", SUBSYSTEM=="hwmon", ATTR{name}=="asus_custom_fan_curve", RUN+="${sh} -c '${chgrp} ${group} /sys%p/pwm*; ${chmod} g+w /sys%p/pwm*'"
