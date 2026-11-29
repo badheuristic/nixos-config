@@ -10,6 +10,7 @@ let
   # gets resumed by accident; matches services/Media.qml in the shell
   player = "playerctl -p spotify,%any -i firefox,chromium,zen,brave,vivaldi";
   rgba = hex: alpha: "rgba(${hex}${alpha})";
+  argb = hex: "0xFF${hex}"; # hyprtoolkit.conf wants 0xAARRGGBB, always opaque here
 
   # Super+Space: hop between tiled and floating windows (sway's focus mode_toggle)
   focusModeToggle = pkgs.writeShellScript "hypr-focus-mode-toggle" ''
@@ -323,4 +324,21 @@ in
   };
 
   home.packages = with pkgs; [ playerctl jq grim slurp ];
+
+  # Hyprtoolkit (hyprland-share-picker and friends) defaults to a jarring
+  # bright-mint accent; match it to the Closs palette instead.
+  xdg.configFile."hypr/hyprtoolkit.conf".text = ''
+    background = ${argb theme.bg}
+    base = ${argb theme.surface}
+    alternate_base = ${argb theme.surface2}
+    text = ${argb theme.fg}
+    bright_text = ${argb theme.fg}
+    link_text = ${argb theme.blue}
+    accent = ${argb theme.primary}
+    accent_secondary = ${argb theme.primary_hi}
+    rounding_large = ${toString theme.radius.card}
+    rounding_small = ${toString theme.radius.control}
+    font_family = ${theme.font.ui}
+    font_family_monospace = ${theme.font.mono}
+  '';
 }
