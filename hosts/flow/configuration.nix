@@ -60,6 +60,7 @@
     packages = with pkgs; [ terminus_font ];
   };
 
+  hardware.xpadneo.enable = true;
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = false;
@@ -104,7 +105,7 @@
   users.users.chaka = {
     isNormalUser = true;
     shell = pkgs.zsh;
-    extraGroups = [ "networkmanager" "wheel" "bluetooth" "video" "audio" "docker" ];
+    extraGroups = [ "networkmanager" "wheel" "bluetooth" "video" "audio" "docker" "input" ];
     initialPassword = "changeme";
   };
 
