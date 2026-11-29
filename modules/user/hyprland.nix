@@ -212,6 +212,7 @@ in
         "$mod, A, global, closs:control"
         "$mod, X, global, closs:tray"
         "$mod, N, global, closs:calendar"
+        "$mod, apostrophe, global, closs:pomodoro"
         "$mod, S, global, closs:dashboard"
         "$mod, G, global, closs:wallpaper"
         "$mod, Escape, global, closs:power"

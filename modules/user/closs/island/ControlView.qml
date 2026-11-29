@@ -133,6 +133,22 @@ Item {
             }
             Tile {
                 width: parent.cell
+                icon: "speed"
+                title: "Refresh Rate"
+                subtitle: Display.hz + "Hz"
+                active: Display.hz === 180
+                onClicked: Display.toggle()
+            }
+            Tile {
+                width: parent.cell
+                icon: "timer"
+                title: "Pomodoro"
+                subtitle: !Pomodoro.active ? "Not started" : Pomodoro.finished ? (Pomodoro.onBreak ? "Break over" : "Focus done") : Pomodoro.mmss + (Pomodoro.onBreak ? " · Break" : "")
+                active: Pomodoro.active
+                onClicked: Closs.open("pomodoro")
+            }
+            Tile {
+                width: parent.cell
                 icon: Phone.connected ? "phone_iphone" : "mobile_off"
                 title: "Phone"
                 subtitle: Phone.connected ? Phone.name : "Not connected"

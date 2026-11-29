@@ -14,7 +14,7 @@ Singleton {
     id: root
 
     // Views that the user can open. "rest" is the idle pill.
-    readonly property var views: ["dashboard", "launcher", "clipboard", "control", "calendar", "power", "wallpaper", "armoury", "tray"]
+    readonly property var views: ["dashboard", "launcher", "clipboard", "control", "calendar", "pomodoro", "power", "wallpaper", "armoury", "tray"]
 
     property string view: "rest"
     property string ambient: ""

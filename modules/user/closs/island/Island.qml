@@ -219,6 +219,11 @@ Scope {
                         content: Component { CalendarView {} }
                     }
                     ViewSlot {
+                        name: "pomodoro"
+                        current: scope.current
+                        content: Component { PomodoroView {} }
+                    }
+                    ViewSlot {
                         name: "power"
                         current: scope.current
                         content: Component { PowerView {} }

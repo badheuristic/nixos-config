@@ -107,6 +107,12 @@ ShellRoot {
             }
             GlobalShortcut {
                 appid: "closs"
+                name: "pomodoro"
+                description: "Toggle the pomodoro timer"
+                onPressed: Closs.toggle("pomodoro")
+            }
+            GlobalShortcut {
+                appid: "closs"
                 name: "power"
                 description: "Toggle the power menu"
                 onPressed: Closs.toggle("power")

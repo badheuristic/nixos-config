@@ -10,6 +10,7 @@ Item {
 
     readonly property bool media: Media.active && Media.playing
     readonly property var glyphs: [
+        Pomodoro.active ? "timer" : "",
         Notifs.dnd ? "do_not_disturb_on" : "",
         Audio.micMuted ? "mic_off" : "",
         Battery.low ? "battery_alert" : "",
@@ -27,11 +28,11 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onClicked: e => {
             if (e.button === Qt.RightButton)
-                Closs.open("control");
+                Closs.open("dashboard");
             else if (e.button === Qt.MiddleButton)
                 Media.toggle();
             else
-                Closs.open("dashboard");
+                Closs.open(Pomodoro.active ? "pomodoro" : "control");
         }
         onWheel: w => Audio.step(w.angleDelta.y > 0 ? 0.05 : -0.05)
     }
@@ -57,11 +58,12 @@ Item {
         id: clock
         anchors.centerIn: parent
         anchors.verticalCenterOffset: Style.notch ? -1 : 0
-        text: Time.hhmm
+        text: Pomodoro.active ? Pomodoro.mmss : Time.hhmm
         font.family: Colors.fontRounded
         font.pixelSize: 14
         font.weight: Font.DemiBold
         font.features: ({ "tnum": 1 })
+        color: Pomodoro.active && Pomodoro.onBreak ? Colors.green : Colors.fg
     }
 
     // right: equaliser or status glyphs
