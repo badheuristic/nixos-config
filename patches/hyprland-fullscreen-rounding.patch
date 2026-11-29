@@ -1,15 +1,15 @@
---- a/src/render/Renderer.cpp	2026-11-14 06:34:46.320383982 -0500
-+++ b/src/render/Renderer.cpp	2026-11-14 06:35:20.481240654 -0500
-@@ -6,6 +6,7 @@
- #include <cmath>
+--- a/src/render/Renderer.cpp	2026-11-28 21:50:28.208635989 -0500
++++ b/src/render/Renderer.cpp	2026-11-28 21:50:44.189884651 -0500
+@@ -8,6 +8,7 @@
+ #include <drm_mode.h>
  #include <filesystem>
  #include "../config/ConfigValue.hpp"
 +#include "../config/shared/complex/ComplexDataTypes.hpp"
- #include "../config/legacy/ConfigManager.hpp"
+ #include "../config/ConfigManager.hpp"
  #include "../pointer/cursor/CursorManager.hpp"
  #include "../pointer/PointerManager.hpp"
-@@ -589,13 +590,35 @@
-     const bool USE_WORKSPACE_FADE_ALPHA = pWindow->m_monitorMovedFrom != -1 && (!PWORKSPACE || !PWORKSPACE->isVisible());
+@@ -653,12 +654,34 @@
+         decorate = false;
  
      renderdata.surface   = pWindow->wlSurface()->resource();
 -    renderdata.dontRound = Fullscreen::controller()->getFullscreenModes(pWindow).internal == Fullscreen::FSMODE_FULLSCREEN;
@@ -19,7 +19,7 @@
 +    // sit at least one gap away and keep their full radius.
 +    const bool FSFULL     = Fullscreen::controller()->getFullscreenModes(pWindow).internal == Fullscreen::FSMODE_FULLSCREEN;
 +    float      roundScale = FSFULL ? 0.F : 1.F;
-+    if (!standalone && !ignorePosition && pWindow->rounding() > 0) {
++    if (!standalone && !ignorePosition && pWindow->presentation().rounding() > 0) {
 +        static auto PGAPSOUTDATA = CConfigValue<Config::IComplexConfigValue>("general:gaps_out");
 +        const auto* GAPS         = sc<Config::CCssGapData*>(PGAPSOUTDATA.ptr());
 +        const auto  GPOS         = pWindow->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT);
@@ -36,13 +36,12 @@
 +        }
 +    }
 +    renderdata.dontRound = roundScale <= 0.F;
-     renderdata.fadeAlpha = pWindow->alphaValue(WINDOW_ALPHA_FADE) * pWindow->alphaValue(WINDOW_ALPHA_FULLSCREEN) * pWindow->alphaValue(WINDOW_ALPHA_LAYOUT) *
-         (pWindow->m_pinned || USE_WORKSPACE_FADE_ALPHA ? 1.f : PWORKSPACE->m_alpha->value()) *
-         (USE_WORKSPACE_FADE_ALPHA ? pWindow->alphaValue(WINDOW_ALPHA_MOVE_TO_WORKSPACE) : 1.F) * pWindow->alphaValue(WINDOW_ALPHA_MOVE_FROM_WORKSPACE);
-     renderdata.alpha         = pWindow->alphaValue(WINDOW_ALPHA_ACTIVE);
-     renderdata.decorate      = decorate && !pWindow->m_X11DoesntWantBorders && Fullscreen::controller()->getFullscreenModes(pWindow).internal != Fullscreen::FSMODE_FULLSCREEN;
--    renderdata.rounding      = standalone || renderdata.dontRound ? 0 : pWindow->rounding() * pMonitor->m_scale;
-+    renderdata.rounding      = standalone || renderdata.dontRound ? 0 : pWindow->rounding() * roundScale * pMonitor->m_scale;
-     renderdata.roundingPower = standalone || renderdata.dontRound ? 2.0f : pWindow->roundingPower();
-     renderdata.blur          = !standalone && shouldBlur(pWindow);
+     renderdata.fadeAlpha = presentation.fadeAlpha;
+     renderdata.alpha     = presentation.alpha;
+     renderdata.decorate =
+         decorate && !pWindow->backend().traits().suggestsNoBorder && Fullscreen::controller()->getFullscreenModes(pWindow).internal != Fullscreen::FSMODE_FULLSCREEN;
+-    renderdata.rounding      = standalone || renderdata.dontRound ? 0 : pWindow->presentation().rounding() * pMonitor->m_scale;
++    renderdata.rounding      = standalone || renderdata.dontRound ? 0 : pWindow->presentation().rounding() * roundScale * pMonitor->m_scale;
+     renderdata.roundingPower = standalone || renderdata.dontRound ? 2.0f : pWindow->presentation().roundingPower();
+     renderdata.blur          = !standalone && !ctx.m_renderingSnapshot && pWindow->shouldBlur(presentation);
      renderdata.pWindow       = pWindow;
