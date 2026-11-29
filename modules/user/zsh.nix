@@ -33,7 +33,7 @@
       bindkey "^[[4~" end-of-line
 
       # Aliases
-      alias cc='CLAUDE_CONFIG_DIR=~/.cc claude'
+      alias cc-main='CLAUDE_CONFIG_DIR=~/.cc claude'
       alias cc-work='CLAUDE_CONFIG_DIR=~/.cc-work claude'
       alias vim='nvim'
     '';
