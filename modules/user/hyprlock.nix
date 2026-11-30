@@ -62,18 +62,18 @@ let
         zindex = 2;
       }
       {
-        text = "cmd[update:60000] date +'%A, %B %-d'";
+        text = ''cmd[update:60000] echo "<span font_weight='600'>$(date +'%A, %B %-d')</span>"'';
         font_size = 22;
-        font_family = "${theme.font.ui} Semibold";
+        font_family = theme.font.ui;
         color = "rgba(255, 255, 255, 0.85)";
         position = "0, -130";
         halign = "center";
         valign = "top";
       }
       {
-        text = "$TIME";
+        text = "<span font_weight='700'>$TIME</span>";
         font_size = 150;
-        font_family = "${theme.font.rounded} Black";
+        font_family = "${theme.font.rounded}";
         color = "rgba(255, 255, 255, 0.92)";
         shadow_passes = 2;
         shadow_size = 6;
@@ -83,9 +83,9 @@ let
         valign = "top";
       }
       {
-        text = "$USER";
+        text = "<span font_weight='600'>$USER</span>";
         font_size = 15;
-        font_family = "${theme.font.ui} Semibold";
+        font_family = theme.font.ui;
         color = rgb theme.fg;
         position = "0, 160";
         halign = "center";
