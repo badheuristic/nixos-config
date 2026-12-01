@@ -15,6 +15,12 @@ Text {
     color: Colors.fg
     font.family: Colors.fontIcons
     font.pixelSize: size
+    // Grid-fit hinting assumes a fixed per-weight outline; applied to an
+    // interpolated variable-font instance (FILL/wght/opsz all in flux
+    // here) it warps the contours into jagged, self-intersecting edges,
+    // worst right where FILL carves out the glyph's interior. Disabling
+    // hinting renders the true interpolated outline instead.
+    font.hintingPreference: Font.PreferNoHinting
     font.variableAxes: ({
             "FILL": root.fill ? 1 : 0,
             "wght": root.weight,

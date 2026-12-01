@@ -40,7 +40,7 @@
       recolor-darkcolor    = "#${theme.fg}";
       recolor-keephue      = true;
 
-      font = "Iosevka Term 12";
+      font = "${theme.font.mono} 12";
 
       # UI tweaks
       guioptions         = "";   # hide scroll bars
