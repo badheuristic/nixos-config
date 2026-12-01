@@ -15,11 +15,14 @@ Text {
     color: Colors.fg
     font.family: Colors.fontIcons
     font.pixelSize: size
-    // Grid-fit hinting assumes a fixed per-weight outline; applied to an
-    // interpolated variable-font instance (FILL/wght/opsz all in flux
-    // here) it warps the contours into jagged, self-intersecting edges,
-    // worst right where FILL carves out the glyph's interior. Disabling
-    // hinting renders the true interpolated outline instead.
+    // Qt's default glyph renderer grid-fits to a fixed per-weight outline;
+    // applied to an interpolated variable-font instance (FILL/wght/opsz
+    // all in flux here) it warps the contours into jagged, self-
+    // intersecting edges, worst right where FILL carves out the glyph's
+    // interior. CurveRendering draws the actual bezier outline on the GPU
+    // instead of a hinted/rasterized glyph cache -- Qt 6.7+'s fix for
+    // exactly this class of variable-font artifact.
+    renderType: Text.CurveRendering
     font.hintingPreference: Font.PreferNoHinting
     font.variableAxes: ({
             "FILL": root.fill ? 1 : 0,
