@@ -14,11 +14,32 @@ Singleton {
     // hyprlock does the locking. It reads the wallpaper through a link
     // (refreshed here so it matches the desktop) and has one config per
     // island shape so its island matches too.
+    //
+    // If the island was open, closing it kicks off the morph animation;
+    // launching hyprlock right away cuts that animation off mid-flight
+    // (its lock surface takes over before the morph settles, so it
+    // freezes and then snaps shut once the surface is hidden). Give the
+    // animation time to finish first; skip the wait if it was already
+    // at rest, so a plain lock stays instant.
     function lock(): void {
+        const wasOpen = Closs.interactive;
         Closs.close();
+        if (wasOpen)
+            lockTimer.restart();
+        else
+            doLock();
+    }
+
+    function doLock(): void {
         Quickshell.execDetached(["sh", "-c",
             'mkdir -p "$HOME/.cache/closs" && ln -sfn "$1" "$HOME/.cache/closs/lock-wallpaper"; pidof hyprlock >/dev/null || exec hyprlock -c "$HOME/.config/hypr/hyprlock-$2.conf"',
             "sh", Wallpapers.current, Style.notch ? "notch" : "pill"]);
+    }
+
+    Timer {
+        id: lockTimer
+        interval: Style.morphDuration
+        onTriggered: root.doLock()
     }
 
     function suspend(): void {

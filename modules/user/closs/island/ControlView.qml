@@ -288,7 +288,7 @@ Item {
         // notifications
         Card {
             width: parent.width
-            height: Notifs.count === 0 ? 120 : header.height + notifList.height + 20
+            height: Notifs.count === 0 ? 120 : header.height + notifList.height + 32
 
             Item {
                 id: header
