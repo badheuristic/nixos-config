@@ -2,10 +2,8 @@
 
 # The lock screen. The shell starts it (Session.lock) with the config that
 # matches the island's shape, after pointing ~/.cache/closs/lock-wallpaper at
-# the current wallpaper. A plain lock glyph sits near the top -- hyprlock's
-# shapes are plain rects, so it can't reproduce the real island's flared
-# notch path, and a boxy approximation of it looked worse than no box at
-# all. The password field sits at the bottom, under the user.
+# the current wallpaper. The date, clock and user sit stacked in the upper
+# half; the password field sits at the bottom, under the user.
 let
   rgb = hex: "rgb(${hex})";
   wallpaper = "${config.xdg.cacheHome}/closs/lock-wallpaper";
@@ -39,25 +37,6 @@ let
     ];
 
     label = [
-      {
-        # No shape behind this any more -- the real island uses a flared
-        # bezier path hyprlock's rect-only shapes can't reproduce, and a
-        # plain rounded box next to it just looked wrong. Plain glyph,
-        # same spot regardless of notch/pill.
-        #
-        # This is the Material Symbols "lock" glyph as its own direct PUA
-        # codepoint (U+E897), not the ligature text "lock" Icon.qml uses
-        # elsewhere -- Qt resolves that ligature fine, but hyprlock renders
-        # through Pango, which was showing the literal word "lock" instead
-        # of substituting the icon.
-        text = "";
-        font_family = theme.font.icons;
-        font_size = 18;
-        color = rgb theme.fg;
-        position = "0, 20";
-        halign = "center";
-        valign = "top";
-      }
       {
         text = ''cmd[update:60000] echo "<span font_weight='600'>$(date +'%A, %B %-d')</span>"'';
         font_size = 22;
