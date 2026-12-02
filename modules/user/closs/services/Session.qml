@@ -11,6 +11,15 @@ Singleton {
     readonly property string user: Quickshell.env("USER") ?? "user"
     property string uptime: ""
 
+    // True for the whole time hyprlock holds the session lock. Ambient
+    // island popups (OSD, notif) check this and skip their animation while
+    // locked -- the surface is occluded the entire time, so Qt's render
+    // loop gets no frame callbacks and any Behavior mid-flight just freezes
+    // until unlock, then snaps straight to its end state. Tracked ourselves
+    // via a real child process (not execDetached) so we know exactly when
+    // hyprlock actually exits.
+    property bool locked: false
+
     // hyprlock does the locking. It reads the wallpaper through a link
     // (refreshed here so it matches the desktop) and has one config per
     // island shape so its island matches too.
@@ -31,9 +40,18 @@ Singleton {
     }
 
     function doLock(): void {
-        Quickshell.execDetached(["sh", "-c",
-            'mkdir -p "$HOME/.cache/closs" && ln -sfn "$1" "$HOME/.cache/closs/lock-wallpaper"; pidof hyprlock >/dev/null || exec hyprlock -c "$HOME/.config/hypr/hyprlock-$2.conf"',
-            "sh", Wallpapers.current, Style.notch ? "notch" : "pill"]);
+        if (root.locked)
+            return;
+        root.locked = true;
+        lockProc.command = ["sh", "-c",
+            'mkdir -p "$HOME/.cache/closs" && ln -sfn "$1" "$HOME/.cache/closs/lock-wallpaper"; exec hyprlock -c "$HOME/.config/hypr/hyprlock-$2.conf"',
+            "sh", Wallpapers.current, Style.notch ? "notch" : "pill"];
+        lockProc.running = true;
+    }
+
+    Process {
+        id: lockProc
+        onExited: root.locked = false
     }
 
     Timer {

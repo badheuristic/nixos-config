@@ -56,9 +56,15 @@ Singleton {
         view = "rest";
     }
 
+    // Volume/brightness keys and incoming notifications still run while
+    // hyprlock holds the lock, but the island surface is occluded the
+    // whole time -- animating it now would just freeze mid-flight and
+    // snap to its end state once the surface is exposed again at unlock.
+    // Skip the popup entirely; there's nothing useful to show behind the
+    // lock screen anyway.
     function flashOsd(kind: string): void {
         osdKind = kind;
-        if (view !== "rest")
+        if (view !== "rest" || Session.locked)
             return;
         screen = Compositor.focusedScreen;
         ambient = "osd";
@@ -66,7 +72,7 @@ Singleton {
     }
 
     function flashNotif(): void {
-        if (view !== "rest" || ambient === "osd")
+        if (view !== "rest" || ambient === "osd" || Session.locked)
             return;
         screen = Compositor.focusedScreen;
         ambient = "notif";
@@ -92,7 +98,7 @@ Singleton {
     }
 
     function flashWorkspace(from: int, to: int): void {
-        if (view !== "rest" || ambient === "osd" || ambient === "notif")
+        if (view !== "rest" || ambient === "osd" || ambient === "notif" || Session.locked)
             return;
         wsFrom = ambient === "workspace" ? wsTo : from;
         wsTo = to;

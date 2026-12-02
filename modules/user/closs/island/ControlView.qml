@@ -352,6 +352,23 @@ Item {
                 }
             }
 
+            // Card heights vary (body text, actions), so the 3-row cap above
+            // can land mid-card instead of between cards. Rather than chase
+            // an exact cutoff, fade whatever's clipped into the panel
+            // background so a partial card dissolves instead of getting a
+            // hard rectangular cut.
+            Rectangle {
+                anchors.left: notifList.left
+                anchors.right: notifList.right
+                anchors.bottom: notifList.bottom
+                height: 20
+                visible: notifList.contentHeight > notifList.height
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(Colors.surface.r, Colors.surface.g, Colors.surface.b, 0) }
+                    GradientStop { position: 1.0; color: Colors.surface }
+                }
+            }
+
             Column {
                 anchors.centerIn: parent
                 visible: Notifs.count === 0

@@ -2,8 +2,10 @@
 
 # The lock screen. The shell starts it (Session.lock) with the config that
 # matches the island's shape, after pointing ~/.cache/closs/lock-wallpaper at
-# the current wallpaper. A black island with a lock glyph sits where the
-# real island rests; the password field sits at the bottom, under the user.
+# the current wallpaper. A plain lock glyph sits near the top -- hyprlock's
+# shapes are plain rects, so it can't reproduce the real island's flared
+# notch path, and a boxy approximation of it looked worse than no box at
+# all. The password field sits at the bottom, under the user.
 let
   rgb = hex: "rgb(${hex})";
   wallpaper = "${config.xdg.cacheHome}/closs/lock-wallpaper";
@@ -24,27 +26,6 @@ let
       }
     ];
 
-    # the island: flush with the top edge (notch) or floating (pill)
-    shape = [
-      {
-        size = if notch then "72, 46" else "72, 32";
-        rounding = if notch then 14 else -1;
-        color = rgb theme.black;
-        border_size = 0;
-        # hyprlock's valign=top maps position.y = -N to "N px below the top
-        # edge". The notch wants to look flush with the bezel, like a real
-        # display notch, so it's pushed up by exactly its own rounding
-        # radius (14): that clips the top rounded corners off-screen,
-        # leaving a flat top edge with only the bottom corners rounded.
-        # "0, 0" (no clip) makes it a fully-rounded floating pill instead,
-        # which is wrong for notch mode -- that's what "pill" mode is for.
-        position = if notch then "0, 14" else "0, -8";
-        halign = "center";
-        valign = "top";
-        zindex = 1;
-      }
-    ];
-
     image = [
       {
         path = "${../../assets/face.jpg}";
@@ -59,14 +40,17 @@ let
 
     label = [
       {
+        # No shape behind this any more -- the real island uses a flared
+        # bezier path hyprlock's rect-only shapes can't reproduce, and a
+        # plain rounded box next to it just looked wrong. Plain glyph,
+        # same spot regardless of notch/pill.
         text = "lock";
         font_family = theme.font.icons;
-        font_size = 15;
+        font_size = 18;
         color = rgb theme.fg;
-        position = if notch then "0, -7" else "0, -14";
+        position = "0, 20";
         halign = "center";
         valign = "top";
-        zindex = 2;
       }
       {
         text = ''cmd[update:60000] echo "<span font_weight='600'>$(date +'%A, %B %-d')</span>"'';
