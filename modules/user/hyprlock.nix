@@ -44,7 +44,13 @@ let
         # bezier path hyprlock's rect-only shapes can't reproduce, and a
         # plain rounded box next to it just looked wrong. Plain glyph,
         # same spot regardless of notch/pill.
-        text = "lock";
+        #
+        # This is the Material Symbols "lock" glyph as its own direct PUA
+        # codepoint (U+E897), not the ligature text "lock" Icon.qml uses
+        # elsewhere -- Qt resolves that ligature fine, but hyprlock renders
+        # through Pango, which was showing the literal word "lock" instead
+        # of substituting the icon.
+        text = "";
         font_family = theme.font.icons;
         font_size = 18;
         color = rgb theme.fg;
