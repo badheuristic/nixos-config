@@ -1,14 +1,14 @@
-{ config, lib, theme, ... }:
+{ config, theme, ... }:
 
-# The lock screen. The shell starts it (Session.lock) with the config that
-# matches the island's shape, after pointing ~/.cache/closs/lock-wallpaper at
-# the current wallpaper. The date, clock and user sit stacked in the upper
-# half; the password field sits at the bottom, under the user.
+# The lock screen. The shell starts it (Session.lock) after pointing
+# ~/.cache/closs/lock-wallpaper at the current wallpaper. The date, clock
+# and user sit stacked in the upper half; the password field sits at the
+# bottom, under the user.
 let
   rgb = hex: "rgb(${hex})";
   wallpaper = "${config.xdg.cacheHome}/closs/lock-wallpaper";
 
-  settings = notch: {
+  settings = {
     general = {
       hide_cursor = true;
       ignore_empty_input = true;
@@ -91,17 +91,10 @@ let
       }
     ];
   };
-
-  render = notch: lib.hm.generators.toHyprconf { attrs = settings notch; };
 in
 {
-  # installs hyprlock and its PAM-facing defaults; the configs below are
-  # the ones actually used
   programs.hyprlock = {
     enable = true;
-    settings = settings false;
+    inherit settings;
   };
-
-  xdg.configFile."hypr/hyprlock-pill.conf".text = render false;
-  xdg.configFile."hypr/hyprlock-notch.conf".text = render true;
 }

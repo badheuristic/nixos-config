@@ -20,9 +20,8 @@ Singleton {
     // hyprlock actually exits.
     property bool locked: false
 
-    // hyprlock does the locking. It reads the wallpaper through a link
-    // (refreshed here so it matches the desktop) and has one config per
-    // island shape so its island matches too.
+    // hyprlock does the locking. It reads the wallpaper through a link,
+    // refreshed here so it matches the desktop.
     //
     // If the island was open, closing it kicks off the morph animation;
     // launching hyprlock right away cuts that animation off mid-flight
@@ -44,8 +43,8 @@ Singleton {
             return;
         root.locked = true;
         lockProc.command = ["sh", "-c",
-            'mkdir -p "$HOME/.cache/closs" && ln -sfn "$1" "$HOME/.cache/closs/lock-wallpaper"; exec hyprlock -c "$HOME/.config/hypr/hyprlock-$2.conf"',
-            "sh", Wallpapers.current, Style.notch ? "notch" : "pill"];
+            'mkdir -p "$HOME/.cache/closs" && ln -sfn "$1" "$HOME/.cache/closs/lock-wallpaper"; exec hyprlock',
+            "sh", Wallpapers.current];
         lockProc.running = true;
     }
 
