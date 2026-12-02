@@ -32,10 +32,13 @@ let
         color = rgb theme.black;
         border_size = 0;
         # hyprlock's valign=top maps position.y = -N to "N px below the top
-        # edge"; "0, 0" sits the shape flush against it (notch), "0, -8"
-        # floats the pill 8px below it. The old "0, 14" here was inverted —
-        # it pushed the shape 14px *above* the screen, clipping it.
-        position = if notch then "0, 0" else "0, -8";
+        # edge". The notch wants to look flush with the bezel, like a real
+        # display notch, so it's pushed up by exactly its own rounding
+        # radius (14): that clips the top rounded corners off-screen,
+        # leaving a flat top edge with only the bottom corners rounded.
+        # "0, 0" (no clip) makes it a fully-rounded floating pill instead,
+        # which is wrong for notch mode -- that's what "pill" mode is for.
+        position = if notch then "0, 14" else "0, -8";
         halign = "center";
         valign = "top";
         zindex = 1;
