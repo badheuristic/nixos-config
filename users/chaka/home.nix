@@ -47,6 +47,7 @@ in
     claude-code
     inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.default
     codex
+    chatgpt
     antigravity-cli
 
     # Jaza work & systemd timer dependencies
@@ -84,6 +85,8 @@ in
     # mixxx
     # slsk-batchdl
     motrix
+    xournalpp
+    vial
     # screen recording: GPU Screen Recorder for
     # hardware-encoded capture and replays (setcap wrapper: configuration.nix)
     gpu-screen-recorder-gtk
@@ -91,8 +94,6 @@ in
     imagemagick
     ffmpeg
     yt-dlp
-    xournalpp
-    vial
 
     # Gaming & Emulators
     lutris
