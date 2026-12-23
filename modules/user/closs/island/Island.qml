@@ -68,6 +68,12 @@ Scope {
         // the mask keeps everything but the island click-through
         implicitHeight: scope.modelData.height
         color: "transparent"
+        // Once the island has slid away over a fullscreen window, unmap the
+        // surface. A mapped overlay layer, even an empty one, makes Hyprland
+        // composite it over every frame of the fullscreen window, which rules
+        // out tearing and direct scanout for games. It maps again as soon as
+        // a popup (osd, notif) or a summoned view needs to drop down.
+        visible: !scope.hidden || body.y > -body.height
         exclusiveZone: Style.notch ? Style.restHeight : Style.restHeight + Style.floatGap
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "closs"

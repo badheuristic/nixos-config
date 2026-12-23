@@ -200,6 +200,8 @@
     git
     python3
     gcc
+    lm_sensors # `sensors`: temperatures, fans and power while gaming (thermal checks)
+    fd # fast file finder used by the coding agents
   ];
 
   environment.localBinInPath = true;
