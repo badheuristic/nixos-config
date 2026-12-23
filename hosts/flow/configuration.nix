@@ -130,7 +130,7 @@
         sansSerif = [ theme.font.ui "SF Pro Display" "DejaVu Sans" ];
         serif = [ "DejaVu Serif" ];
         # monospace = [ "Iosevka Term" "IosevkaTerm Nerd Font" ];
-        monospace = [ "Terminess Nerd Font" ];
+        monospace = [ "DejaVu Sans Mono" ];
         emoji = [ "Noto Color Emoji" ];
       };
     };

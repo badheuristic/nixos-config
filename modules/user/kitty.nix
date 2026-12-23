@@ -5,7 +5,7 @@
     enable = true;
     font = {
       # name = "Iosevka Term";
-      name = "Terminess Nerd Font";
+      name = "DejaVu Sans Mono";
       size = 14;
     };
     settings = {
