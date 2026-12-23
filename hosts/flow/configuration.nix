@@ -204,6 +204,9 @@
     fd # fast file finder used by the coding agents
   ];
 
+  # Fortnite / EAC boot entry (modules/system/eac.nix)
+  eac.enable = true;
+
   environment.localBinInPath = true;
   environment.sessionVariables = {
     XDG_DATA_DIRS = [ "$XDG_DATA_DIRS" "$HOME/.local/share/flatpak/exports/share" "/var/lib/flatpak/exports/share" ];

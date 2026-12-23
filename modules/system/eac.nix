@@ -7,8 +7,10 @@
 # shim and grub. The normal entry (systemd-boot, linuxPackages_latest) is not
 # changed. Everything below the eacnix options applies to the eac boot only.
 #
-# To undo: rebuild from a branch without this module, then remove what eacnix
-# left outside the Nix store:
+# Switched by `eac.enable` (set in hosts/flow/configuration.nix).
+#
+# To undo: set eac.enable = false and rebuild, then remove what eacnix left
+# outside the Nix store:
 #   sudo rm -rf /boot/EFI/eacnix
 #   sudo efibootmgr            # find the "NixOS EAC" entry number
 #   sudo efibootmgr -b <num> -B
@@ -49,55 +51,59 @@ let
   };
 in
 {
-  eacnix = {
-    enable = true;
-    vendor = "fedora"; # AMD graphics: no signed out-of-tree modules needed
-    # List "NixOS EAC" in the firmware boot menu. Append-only: the normal
-    # entry stays the default.
-    boot.addToBootOrder = true;
-  };
+  options.eac.enable = lib.mkEnableOption "the Fortnite / EAC Linux v2 boot entry";
 
-  # Epic Games launcher front end, on the normal system too so the game can
-  # be downloaded before rebooting into the eac entry.
-  environment.systemPackages = [ pkgs.heroic ];
-
-  specialisation.eac.configuration = {
-    # EAC wants kexec disabled from boot, not only by the sysctl service
-    # eacnix sets (reported in samos667/eacnix#3). The kernel applies
-    # `sysctl.*` command-line parameters itself before init starts.
-    boot.kernelParams = [ "sysctl.kernel.kexec_load_disabled=1" ];
-
-    # Locally built kernel modules can't be built for (no headers) or loaded
-    # by (unsigned, lockdown) Fedora's kernel. So on the eac entry there is no
-    # z13ctl undervolting, and Xbox pads over Bluetooth use the in-tree driver.
-    hardware.cpu.amd.ryzen-smu.enable = lib.mkForce false;
-    hardware.xpadneo.enable = lib.mkForce false;
-
-    # For `sudo easyanticheat_eos authorizeuser --uid=1000` (once).
-    environment.systemPackages = [ easyanticheat_eos ];
-
-    # The two units and the sockets.target drop-in embedded in Epic's binary.
-    systemd.sockets.easyanticheat_eos = {
-      description = "Easy Anti-Cheat (Epic Online Services) - starts the anti-cheat service when a protected game launches";
-      socketConfig.ListenSequentialPacket = "@easyanticheat_eos";
-      wantedBy = [ "sockets.target" ];
-      upheldBy = [ "sockets.target" ];
+  config = lib.mkIf config.eac.enable {
+    eacnix = {
+      enable = true;
+      vendor = "fedora"; # AMD graphics: no signed out-of-tree modules needed
+      # List "NixOS EAC" in the firmware boot menu. Append-only: the normal
+      # entry stays the default.
+      boot.addToBootOrder = true;
     };
 
-    systemd.services.easyanticheat_eos = {
-      description = "Easy Anti-Cheat (Epic Online Services)";
-      requires = [ "easyanticheat_eos.socket" ];
-      # Socket-activated only: a game connecting to the socket starts it.
-      startLimitIntervalSec = 10;
-      startLimitBurst = 20;
-      environment.EAC_MODE_SERVICE = "1";
-      serviceConfig = {
-        ExecStart = lib.getExe easyanticheat_eos;
-        Type = "notify";
-        NotifyAccess = "main";
-        NonBlocking = true;
-        TimeoutStartSec = 10;
-        StateDirectory = "easyanticheat_eos"; # authorizedusers/<uid>
+    # Epic Games launcher front end, on the normal system too so the game can
+    # be downloaded before rebooting into the eac entry.
+    environment.systemPackages = [ pkgs.heroic ];
+
+    specialisation.eac.configuration = {
+      # EAC wants kexec disabled from boot, not only by the sysctl service
+      # eacnix sets (reported in samos667/eacnix#3). The kernel applies
+      # `sysctl.*` command-line parameters itself before init starts.
+      boot.kernelParams = [ "sysctl.kernel.kexec_load_disabled=1" ];
+
+      # Locally built kernel modules can't be built for (no headers) or loaded
+      # by (unsigned, lockdown) Fedora's kernel. So on the eac entry there is no
+      # z13ctl undervolting, and Xbox pads over Bluetooth use the in-tree driver.
+      hardware.cpu.amd.ryzen-smu.enable = lib.mkForce false;
+      hardware.xpadneo.enable = lib.mkForce false;
+
+      # For `sudo easyanticheat_eos authorizeuser --uid=1000` (once).
+      environment.systemPackages = [ easyanticheat_eos ];
+
+      # The two units and the sockets.target drop-in embedded in Epic's binary.
+      systemd.sockets.easyanticheat_eos = {
+        description = "Easy Anti-Cheat (Epic Online Services) - starts the anti-cheat service when a protected game launches";
+        socketConfig.ListenSequentialPacket = "@easyanticheat_eos";
+        wantedBy = [ "sockets.target" ];
+        upheldBy = [ "sockets.target" ];
+      };
+
+      systemd.services.easyanticheat_eos = {
+        description = "Easy Anti-Cheat (Epic Online Services)";
+        requires = [ "easyanticheat_eos.socket" ];
+        # Socket-activated only: a game connecting to the socket starts it.
+        startLimitIntervalSec = 10;
+        startLimitBurst = 20;
+        environment.EAC_MODE_SERVICE = "1";
+        serviceConfig = {
+          ExecStart = lib.getExe easyanticheat_eos;
+          Type = "notify";
+          NotifyAccess = "main";
+          NonBlocking = true;
+          TimeoutStartSec = 10;
+          StateDirectory = "easyanticheat_eos"; # authorizedusers/<uid>
+        };
       };
     };
   };
