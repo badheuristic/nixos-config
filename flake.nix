@@ -29,6 +29,12 @@
 
     apple-fonts.url = "github:Lyndeno/apple-fonts.nix";
     apple-fonts.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Fortnite / EAC Linux v2 test: boots NixOS on Fedora's signed kernel as a
+    # separate firmware entry (modules/system/eac.nix). Pinned to a reviewed rev.
+    eacnix.url = "github:samos667/eacnix/f9b97b448fa2e8cb806f3ba542bdb75addc94dcb";
+    eacnix.inputs.nixpkgs.follows = "nixpkgs";
+    eacnix.inputs.lanzaboote.follows = ""; # only used by eacnix's own tests
   };
 
   outputs = { self, nixpkgs, disko, home-manager, sops-nix, ... }@inputs: {
@@ -59,6 +65,8 @@
         ./hosts/flow/hardware-configuration.nix
         ./hosts/flow/configuration.nix
         sops-nix.nixosModules.sops
+        inputs.eacnix.nixosModules.default
+        ./modules/system/eac.nix
         home-manager.nixosModules.home-manager
         {
           home-manager.useGlobalPkgs = true;
