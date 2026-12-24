@@ -123,14 +123,14 @@
       noto-fonts-color-emoji
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
-      nerd-fonts.terminess-ttf
+      jetbrains-mono # theme.font.mono
     ];
     fontconfig = {
       defaultFonts = {
         sansSerif = [ theme.font.ui "SF Pro Display" "DejaVu Sans" ];
         serif = [ "DejaVu Serif" ];
         # monospace = [ "Iosevka Term" "IosevkaTerm Nerd Font" ];
-        monospace = [ "DejaVu Sans Mono" ];
+        monospace = [ theme.font.mono ];
         emoji = [ "Noto Color Emoji" ];
       };
     };

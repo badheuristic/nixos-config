@@ -5,7 +5,7 @@
     enable = true;
     font = {
       # name = "Iosevka Term";
-      name = "DejaVu Sans Mono";
+      name = theme.font.mono;
       size = 14;
     };
     settings = {

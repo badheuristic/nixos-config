@@ -39,7 +39,7 @@ rec {
   font = {
     ui      = "SF Compact Display"; # all interface text
     rounded = "SF Compact Rounded"; # clocks and big numerals
-    mono    = "DejaVu Sans Mono"; # terminals and editors
+    mono    = "JetBrains Mono"; # terminals, editors and every monospace fallback
     icons   = "Material Symbols Rounded";
   };
 
